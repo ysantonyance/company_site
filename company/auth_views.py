@@ -52,7 +52,7 @@ def login_view(request):
         form = LoginForm()
 
     return render(request, "login.html", {
-        "title": "Вхід",
+        "title": "Login",
         "form": form,
         "current_user": get_logged_in_user(request),
     })
