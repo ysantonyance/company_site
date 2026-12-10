@@ -1,6 +1,7 @@
 import requests
 from django.shortcuts import render
-
+from rest_framework.response import Response as DRFResponse
+from rest_framework.decorators import api_view
 
 
 def home(request):
@@ -8,6 +9,17 @@ def home(request):
 
 def news(request, _=None):
     return render(request, 'news.html', {'subpath': _})
+
+@api_view(['GET'])
+def api_news(request, _=None):
+    items = [
+        {
+            'id': 1,
+            'title': "Karina's Empire Update",
+            'description': 'News feed connected to Django REST API.',
+        }
+    ]
+    return DRFResponse(items)
 
 def management(request, _=None):
     return render(request, 'management.html', {'subpath': _})
