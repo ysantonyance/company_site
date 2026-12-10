@@ -4,15 +4,27 @@
 
 {% block content %}
 <section class="hero-section">
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <div class="alert-success">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
     <div class="hero-badge">7th IT Empire Official Portal</div>
-    <h1>Добро пожаловать</h1>
+    <h1>Добро пожаловать{% if current_user %}, {{ current_user }}{% endif %}</h1>
     <p class="hero-subtitle">
         Здесь рождаются миллиардные идеи. Пока вы сидите и ничего не делаете, то я делаю тоже самое, только лучше
     </p>
-    
+
     <div class="hero-actions">
         <a href="{% url 'about' %}" class="btn-primary">Понять, кто тут босс</a>
         <a href="{% url 'contacts' %}" class="btn-secondary">Подарить €4000 на мороженое</a>
+    </div>
+
+    <div class="hero-logout">
+        <a href="{% url 'logout' %}" class="btn-logout">Выйти из аккаунта →</a>
     </div>
 </section>
 {% endblock %}

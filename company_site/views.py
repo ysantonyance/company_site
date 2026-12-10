@@ -3,7 +3,10 @@ from django.shortcuts import render
 from rest_framework.response import Response as DRFResponse
 from rest_framework.decorators import api_view
 
+from company.auth_views import login_required_memory
 
+
+@login_required_memory
 def home(request):
     return render(request, 'home.html')
 

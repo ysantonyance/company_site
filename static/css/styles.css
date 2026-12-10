@@ -50,7 +50,17 @@ body {
 
 .nav-links {
     display: flex;
+    align-items: center;
     gap: 30px;
+}
+
+.greeting {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #2c4238;
+    background: var(--accent-sage);
+    padding: 6px 14px;
+    border-radius: 50px;
 }
 
 .nav-links a {
@@ -123,6 +133,32 @@ h1 {
     color: var(--text-muted);
     font-size: 1.05rem;
     line-height: 1.6;
+}
+
+.hero-subtitle {
+    margin-bottom: 32px;
+}
+
+.hero-logout {
+    margin-top: 22px;
+}
+
+.btn-logout {
+    display: inline-block;
+    padding: 9px 20px;
+    border-radius: 50px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: #8c3f2d;
+    background: #fdf0eb;
+    border: 1px solid #efd0c5;
+    transition: var(--transition);
+}
+
+.btn-logout:hover {
+    background: var(--accent-peach);
+    transform: translateY(-2px);
 }
 
 .hero-actions {
@@ -286,6 +322,7 @@ h1 {
 
 .form-body input[type="text"],
 .form-body input[type="email"],
+.form-body input[type="password"],
 .form-body input[type="tel"],
 .form-body input[type="number"],
 .form-body input[type="date"],
@@ -471,7 +508,8 @@ h1 {
 .form-group.has-error input[type="number"],
 .form-group.has-error input[type="date"],
 .form-group.has-error select,
-.form-group.has-error textarea {
+.form-group.has-error textarea,
+.form-group.has-error input[type="password"] {
     background: #fff9f7;
     border-color: #dfa393;
     box-shadow: 0 0 0 4px rgba(247, 214, 200, 0.45);

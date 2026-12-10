@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,6 +19,14 @@
             <a href="{% url 'management' %}">Management</a>
             <a href="{% url 'about' %}">About</a>
             <a href="{% url 'contacts' %}">Contact</a>
+
+            {% if current_user %}
+                <span class="greeting">Hello, {{ current_user }}!</span>
+                <a href="{% url 'logout' %}">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
         </nav>
     </header>
 
