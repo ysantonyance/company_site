@@ -579,6 +579,53 @@ h1 {
     border-radius: 14px;
 }
 
+.catalog-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 24px 0 28px;
+}
+
+.catalog-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--bg-cream);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+}
+
+.catalog-item h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-top: 6px;
+    color: var(--text-main);
+}
+
+.catalog-price {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.page-btn {
+    padding: 9px 14px;
+    font-size: 0.9rem;
+}
+
+
 @keyframes fadeSlideIn {
     from {
         opacity: 0;

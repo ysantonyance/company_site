@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Branch, Employee, IceCreamDonation, News, Task
@@ -174,4 +175,17 @@ def index(request):
         'news_list': news_list,
         'donations': donations,
         'tasks': tasks,
+    })
+
+def catalog_view(request):
+    items_qs = News.objects.select_related('author').all()
+    paginator = Paginator(items_qs, 3)
+
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, 'catalog.html', {
+        'page_obj': page_obj,
+        'paginator': paginator,
+        'total_count': paginator.count,
     })

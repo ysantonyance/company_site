@@ -6,7 +6,7 @@ from django.views import defaults as default_views
 from django.contrib import admin
 
 from company.auth_views import login_view, register_view, logout_view
-from company.views import index
+from company.views import index, catalog_view
 from . import views
 
 urlpatterns = [
@@ -18,6 +18,7 @@ urlpatterns = [
     path("login/",         login_view,        name="login"),
     path("register/",      register_view,     name="register"),
     path("logout/",        logout_view,       name="logout"),
+    path("catalog/",       catalog_view,      name="catalog"),
 
     path('contacts/', include('contacts.urls')),
 

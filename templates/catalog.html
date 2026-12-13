@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Каталог — Karina's Empire{% endblock %}
+
+{% block content %}
+<section class="content-card" style="max-width: 920px;">
+    <h2>Новости и услуги империи</h2>
+    <p>
+        Всего позиций: <strong>{{ total_count }}</strong> ·
+        Страница <strong>{{ page_obj.number }}</strong> из <strong>{{ paginator.num_pages }}</strong>
+        (на этой странице: <strong>{{ page_obj.object_list|length }}</strong>)
+    </p>
+
+    <div class="catalog-list">
+        {% for item in page_obj %}
+            <article class="catalog-item">
+                <div>
+                    <span class="news-tag win">
+                        Автор: {{ item.author.full_name|default:"Редакция Karina's Empire" }}
+                    </span>
+                    <h3>{{ item.title }}</h3>
+                    {% if item.content %}
+                        <p>{{ item.content }}</p>
+                    {% endif %}
+                </div>
+                <div class="catalog-price">{{ item.published_at|date:"d.m.Y" }}</div>
+            </article>
+        {% empty %}
+            <p>Позиций пока нет.</p>
+        {% endfor %}
+    </div>
+
+    {% if paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="Навигация по страницам">
+        {% if page_obj.has_previous %}
+            <a class="btn-secondary page-btn" href="?page=1">« Первая</a>
+            <a class="btn-secondary page-btn" href="?page={{ page_obj.previous_page_number }}">‹ Назад</a>
+        {% endif %}
+
+        {% for num in paginator.page_range %}
+            {% if page_obj.number == num %}
+                <span class="btn-primary page-btn active">{{ num }}</span>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <a class="btn-secondary page-btn" href="?page={{ num }}">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <a class="btn-secondary page-btn" href="?page={{ page_obj.next_page_number }}">Далее ›</a>
+            <a class="btn-secondary page-btn" href="?page={{ paginator.num_pages }}">Последняя »</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}
