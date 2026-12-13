@@ -2,6 +2,7 @@ __pycache__/
 .env
 *.py[cod]
 db.sqlite3
+company-data.json
 staticfiles/
 .venv/
 venv/

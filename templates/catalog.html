@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 
-{% block title %}Каталог — Karina's Empire{% endblock %}
+{% block title %}News — Karina's Empire{% endblock %}
 
 {% block content %}
 <section class="content-card" style="max-width: 920px;">
-    <h2>Новости и услуги империи</h2>
+    <h2>Новости империи</h2>
     <p>
-        Всего позиций: <strong>{{ total_count }}</strong> ·
+        Всего новостей: <strong>{{ total_count }}</strong> ·
         Страница <strong>{{ page_obj.number }}</strong> из <strong>{{ paginator.num_pages }}</strong>
         (на этой странице: <strong>{{ page_obj.object_list|length }}</strong>)
     </p>
@@ -29,7 +29,7 @@
                 <div class="catalog-price">{{ item.published_at|date:"d.m.Y" }}</div>
             </article>
         {% empty %}
-            <p>Позиций пока нет.</p>
+            <p>Новостей пока нет.</p>
         {% endfor %}
     </div>
 

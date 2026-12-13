@@ -14,11 +14,10 @@
         <div class="logo">Company_site</div>
         <nav class="nav-links">
             <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'news' %}">News</a>
+            <a href="{% url 'catalog' %}">News</a>
             <a href="{% url 'management' %}">Management</a>
             <a href="{% url 'about' %}">About</a>
             <a href="{% url 'contacts' %}">Contact</a>
-            <a href="{% url 'catalog' %}">Catalog</a>
 
             {% if current_user %}
                 <span class="greeting">Hello, {{ current_user }}!</span>
