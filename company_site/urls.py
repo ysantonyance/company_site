@@ -24,6 +24,8 @@ urlpatterns = [
 
     path('contact/', include('contacts.urls'), name='contact-alt'),
 
+    path("api/v1/", include("api.urls")),
+
     path('404/', default_views.page_not_found),
     path('admin/', admin.site.urls),
     path('company/', index, name='company_panel'),
