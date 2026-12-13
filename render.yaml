@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: company-site
+    runtime: python
+    buildCommand: bash build.sh
+    startCommand: gunicorn company_site.wsgi:application
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.2
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: .onrender.com
+      - key: DATABASE_URL
+        sync: false
