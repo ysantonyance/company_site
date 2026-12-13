@@ -19,6 +19,9 @@
                         Автор: {{ item.author.full_name|default:"Редакция Karina's Empire" }}
                     </span>
                     <h3>{{ item.title }}</h3>
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="{{ item.title }}" style="max-width: 180px; border-radius: 12px;">
+                    {% endif %}
                     {% if item.content %}
                         <p>{{ item.content }}</p>
                     {% endif %}

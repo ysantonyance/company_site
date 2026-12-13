@@ -85,6 +85,7 @@ def index(request):
                 title=request.POST.get('title', '').strip(),
                 content=request.POST.get('content', '').strip(),
                 author=author,
+                image=request.FILES.get('image'),
                 is_published=request.POST.get('is_published') == 'on',
             )
             messages.success(request, 'Новость успешно опубликована!')
@@ -95,6 +96,8 @@ def index(request):
             news_item.title = request.POST.get('title', '').strip()
             news_item.content = request.POST.get('content', '').strip()
             news_item.author = get_object_or_404(Employee, id=author_id) if author_id else None
+            if request.FILES.get('image'):
+                news_item.image = request.FILES['image']
             news_item.is_published = request.POST.get('is_published') == 'on'
             news_item.save()
             messages.success(request, f'Новость «{news_item.title}» обновлена!')

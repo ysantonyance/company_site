@@ -484,6 +484,14 @@
             color: var(--text-muted);
         }
 
+        .news-thumb {
+            width: 56px;
+            height: 42px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: block;
+        }
+
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -673,7 +681,7 @@
             <div class="card-header">
                 <h2>Новая новость</h2>
             </div>
-            <form method="POST" action="">
+            <form method="POST" action="" enctype="multipart/form-data">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="create_news">
                 <div class="form-row">
@@ -694,6 +702,10 @@
                 <div class="form-group">
                     <label for="news_content">Текст новости *</label>
                     <textarea id="news_content" name="content" placeholder="Подробности объявления..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="news_image">Фото новости</label>
+                    <input type="file" id="news_image" name="image" accept="image/*">
                 </div>
                 <div class="checkbox-row">
                     <input type="checkbox" id="news_pub" name="is_published" checked>
@@ -902,6 +914,7 @@
                 <thead>
                     <tr>
                         <th>ID</th>
+                        <th>Фото</th>
                         <th>Заголовок</th>
                         <th>Текст</th>
                         <th>Автор</th>
@@ -914,6 +927,13 @@
                     {% for item in news_list %}
                     <tr>
                         <td class="id-code">#{{ item.id }}</td>
+                        <td>
+                            {% if item.image %}
+                                <img src="{{ item.image.url }}" alt="{{ item.title }}" class="news-thumb">
+                            {% else %}
+                                <span class="id-code">—</span>
+                            {% endif %}
+                        </td>
                         <td><strong>{{ item.title }}</strong></td>
                         <td>{{ item.content|truncatechars:90 }}</td>
                         <td class="id-code">{{ item.author.full_name|default:"—" }}</td>
@@ -940,7 +960,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="7" class="empty-state">Новостей пока нет.</td>
+                        <td colspan="8" class="empty-state">Новостей пока нет.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -950,8 +970,8 @@
 
     <section id="donations-section" class="content-card section-spacer">
         <div class="card-header">
-            <h2>Прибыль / Донаты на мороженое</h2>
-            <input type="text" id="searchDonations" class="search-box" placeholder="Поиск по имени или вкусу...">
+            <h2>Донаты на мороженое</h2>
+            <input type="text" id="searchDonations" class="search-box" placeholder="Поиск по автору или вкусу...">
         </div>
         <div class="table-responsive">
             <table id="donationsTable">
@@ -971,16 +991,12 @@
                     <tr>
                         <td class="id-code">#{{ don.id }}</td>
                         <td><strong>{{ don.donor_name }}</strong></td>
-                        <td class="money-tag">+{{ don.amount }}</td>
-                        <td><span class="badge badge-peach">{{ don.ice_cream_flavor }}</span></td>
-                        <td class="id-code">{{ don.branch.name|default:"—" }}</td>
+                        <td class="money-tag">{{ don.amount }}</td>
+                        <td>{{ don.ice_cream_flavor|default:"—" }}</td>
+                        <td class="id-code">{{ don.branch.name|default:"Общий фонд" }}</td>
                         <td class="id-code">{{ don.donated_at|date:"d.m.Y H:i" }}</td>
                         <td class="actions">
-                            <button type="button" class="btn btn-edit btn-sm"
-                                onclick="openDonationModal('{{ don.id }}', '{{ don.donor_name|escapejs }}', '{{ don.amount }}', '{{ don.ice_cream_flavor|escapejs }}', '{{ don.branch.id|default_if_none:'' }}')">
-                                Редактировать
-                            </button>
-                            <form method="POST" action="" style="display:inline;" onsubmit="return confirm('Удалить запись о донате #{{ don.id }}?');">
+                            <form method="POST" action="" style="display:inline;" onsubmit="return confirm('Удалить донат #{{ don.id }}?');">
                                 {% csrf_token %}
                                 <input type="hidden" name="action" value="delete_donation">
                                 <input type="hidden" name="donation_id" value="{{ don.id }}">
@@ -990,7 +1006,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="7" class="empty-state">Донатов пока нет — пора задонатить на пломбир.</td>
+                        <td colspan="7" class="empty-state">Донатов пока нет.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -1021,8 +1037,8 @@
                     <tr>
                         <td class="id-code">#{{ task.id }}</td>
                         <td><strong>{{ task.title }}</strong></td>
-                        <td>{{ task.assignee.full_name }}</td>
-                        <td><span class="badge badge-yellow">P{{ task.priority }}</span></td>
+                        <td class="id-code">{{ task.assignee.full_name }}</td>
+                        <td><span class="badge badge-yellow">{{ task.priority }}</span></td>
                         <td class="id-code">{{ task.deadline|date:"d.m.Y"|default:"—" }}</td>
                         <td>
                             {% if task.is_done %}
@@ -1033,7 +1049,7 @@
                         </td>
                         <td class="actions">
                             <button type="button" class="btn btn-edit btn-sm"
-                                onclick="openTaskModal('{{ task.id }}', '{{ task.title|escapejs }}', '{{ task.assignee.id }}', '{{ task.priority }}', '{{ task.deadline|date:'Y-m-d'|default:'' }}', {{ task.is_done|yesno:'true,false' }})">
+                                onclick="openTaskModal('{{ task.id }}', '{{ task.title|escapejs }}', '{{ task.assignee.id }}', '{{ task.priority }}', '{{ task.deadline|date:'Y-m-d'|default_if_none:'' }}', {{ task.is_done|yesno:'true,false' }})">
                                 Редактировать
                             </button>
                             <form method="POST" action="" style="display:inline;" onsubmit="return confirm('Удалить задачу «{{ task.title|escapejs }}»?');">
@@ -1055,108 +1071,98 @@
     </section>
 </main>
 
-<div class="modal-backdrop" id="branchModal">
+<!-- Модальное окно редактирования филиала -->
+<div id="branchModal" class="modal-backdrop">
     <div class="modal">
-        <div class="card-header">
-            <h2>Редактирование филиала</h2>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="closeAllModals()">✕</button>
-        </div>
+        <h2>Редактировать филиал</h2>
         <form method="POST" action="">
             {% csrf_token %}
             <input type="hidden" name="action" value="update_branch">
-            <input type="hidden" name="branch_id" id="m_branch_id">
+            <input type="hidden" id="edit_branch_id" name="branch_id">
             <div class="form-group">
-                <label>Название</label>
-                <input type="text" name="name" id="m_branch_name" required>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Город</label>
-                    <input type="text" name="city" id="m_branch_city" required>
-                </div>
-                <div class="form-group">
-                    <label>Год открытия</label>
-                    <input type="number" name="opened_year" id="m_branch_year" min="1990" max="2026">
-                </div>
+                <label for="edit_branch_name">Название *</label>
+                <input type="text" id="edit_branch_name" name="name" required>
             </div>
             <div class="form-group">
-                <label>Адрес</label>
-                <input type="text" name="address" id="m_branch_address" required>
+                <label for="edit_branch_city">Город *</label>
+                <input type="text" id="edit_branch_city" name="city" required>
+            </div>
+            <div class="form-group">
+                <label for="edit_branch_address">Адрес *</label>
+                <input type="text" id="edit_branch_address" name="address" required>
+            </div>
+            <div class="form-group">
+                <label for="edit_branch_year">Год открытия</label>
+                <input type="number" id="edit_branch_year" name="opened_year" min="1990" max="2026">
             </div>
             <div class="checkbox-row">
-                <input type="checkbox" name="is_open" id="m_branch_open">
-                <label for="m_branch_open">Филиал открыт</label>
+                <input type="checkbox" id="edit_branch_is_open" name="is_open">
+                <label for="edit_branch_is_open">Филиал открыт</label>
             </div>
             <div class="modal-footer">
                 <button type="submit" class="btn btn-primary">Сохранить</button>
-                <button type="button" class="btn btn-ghost" onclick="closeAllModals()">Отмена</button>
+                <button type="button" class="btn btn-ghost" onclick="closeModal('branchModal')">Отмена</button>
             </div>
         </form>
     </div>
 </div>
 
-<div class="modal-backdrop" id="employeeModal">
+<!-- Модальное окно редактирования работника -->
+<div id="employeeModal" class="modal-backdrop">
     <div class="modal">
-        <div class="card-header">
-            <h2>Редактирование работника</h2>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="closeAllModals()">✕</button>
-        </div>
+        <h2>Редактировать работника</h2>
         <form method="POST" action="">
             {% csrf_token %}
             <input type="hidden" name="action" value="update_employee">
-            <input type="hidden" name="employee_id" id="m_emp_id">
+            <input type="hidden" id="edit_emp_id" name="employee_id">
             <div class="form-group">
-                <label>ФИО</label>
-                <input type="text" name="full_name" id="m_emp_name" required>
+                <label for="edit_emp_name">ФИО *</label>
+                <input type="text" id="edit_emp_name" name="full_name" required>
             </div>
             <div class="form-group">
-                <label>Должность</label>
-                <input type="text" name="position" id="m_emp_position" required>
+                <label for="edit_emp_position">Должность *</label>
+                <input type="text" id="edit_emp_position" name="position" required>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Филиал</label>
-                    <select name="branch_id" id="m_emp_branch">
-                        <option value="">Без филиала</option>
-                        {% for branch in branches %}
-                            <option value="{{ branch.id }}">{{ branch.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Зарплата</label>
-                    <input type="number" step="0.01" min="0" name="salary" id="m_emp_salary" required>
-                </div>
+            <div class="form-group">
+                <label for="edit_emp_branch">Филиал</label>
+                <select id="edit_emp_branch" name="branch_id">
+                    <option value="">Без филиала</option>
+                    {% for branch in branches %}
+                        <option value="{{ branch.id }}">{{ branch.name }} ({{ branch.city }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="edit_emp_salary">Зарплата *</label>
+                <input type="number" step="0.01" min="0" id="edit_emp_salary" name="salary" required>
             </div>
             <div class="checkbox-row">
-                <input type="checkbox" name="is_active" id="m_emp_active">
-                <label for="m_emp_active">Активный сотрудник</label>
+                <input type="checkbox" id="edit_emp_active" name="is_active">
+                <label for="edit_emp_active">Активный сотрудник</label>
             </div>
             <div class="modal-footer">
                 <button type="submit" class="btn btn-primary">Сохранить</button>
-                <button type="button" class="btn btn-ghost" onclick="closeAllModals()">Отмена</button>
+                <button type="button" class="btn btn-ghost" onclick="closeModal('employeeModal')">Отмена</button>
             </div>
         </form>
     </div>
 </div>
 
-<div class="modal-backdrop" id="newsModal">
+<!-- Модальное окно редактирования новости -->
+<div id="newsModal" class="modal-backdrop">
     <div class="modal">
-        <div class="card-header">
-            <h2>Редактирование новости</h2>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="closeAllModals()">✕</button>
-        </div>
-        <form method="POST" action="">
+        <h2>Редактировать новость</h2>
+        <form method="POST" action="" enctype="multipart/form-data">
             {% csrf_token %}
             <input type="hidden" name="action" value="update_news">
-            <input type="hidden" name="news_id" id="m_news_id">
+            <input type="hidden" id="edit_news_id" name="news_id">
             <div class="form-group">
-                <label>Заголовок</label>
-                <input type="text" name="title" id="m_news_title" required>
+                <label for="edit_news_title">Заголовок *</label>
+                <input type="text" id="edit_news_title" name="title" required>
             </div>
             <div class="form-group">
-                <label>Автор</label>
-                <select name="author_id" id="m_news_author">
+                <label for="edit_news_author">Автор</label>
+                <select id="edit_news_author" name="author_id">
                     <option value="">Не указан</option>
                     {% for emp in employees %}
                         <option value="{{ emp.id }}">{{ emp.full_name }}</option>
@@ -1164,199 +1170,147 @@
                 </select>
             </div>
             <div class="form-group">
-                <label>Текст</label>
-                <textarea name="content" id="m_news_content" required></textarea>
+                <label for="edit_news_content">Текст новости *</label>
+                <textarea id="edit_news_content" name="content" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="edit_news_image">Новое фото новости</label>
+                <input type="file" id="edit_news_image" name="image" accept="image/*">
             </div>
             <div class="checkbox-row">
-                <input type="checkbox" name="is_published" id="m_news_pub">
-                <label for="m_news_pub">Опубликовано</label>
+                <input type="checkbox" id="edit_news_pub" name="is_published">
+                <label for="edit_news_pub">Опубликовано</label>
             </div>
             <div class="modal-footer">
                 <button type="submit" class="btn btn-primary">Сохранить</button>
-                <button type="button" class="btn btn-ghost" onclick="closeAllModals()">Отмена</button>
+                <button type="button" class="btn btn-ghost" onclick="closeModal('newsModal')">Отмена</button>
             </div>
         </form>
     </div>
 </div>
 
-<div class="modal-backdrop" id="donationModal">
+<!-- Модальное окно редактирования задачи -->
+<div id="taskModal" class="modal-backdrop">
     <div class="modal">
-        <div class="card-header">
-            <h2>Редактирование доната</h2>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="closeAllModals()">✕</button>
-        </div>
-        <form method="POST" action="">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="update_donation">
-            <input type="hidden" name="donation_id" id="m_don_id">
-            <div class="form-row">
-                <div class="form-group">
-                    <label>От кого</label>
-                    <input type="text" name="donor_name" id="m_don_name" required>
-                </div>
-                <div class="form-group">
-                    <label>Сумма</label>
-                    <input type="number" step="0.01" min="0.01" name="amount" id="m_don_amount" required>
-                </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Вкус мороженого</label>
-                    <input type="text" name="ice_cream_flavor" id="m_don_flavor">
-                </div>
-                <div class="form-group">
-                    <label>Филиал</label>
-                    <select name="branch_id" id="m_don_branch">
-                        <option value="">Общий фонд</option>
-                        {% for branch in branches %}
-                            <option value="{{ branch.id }}">{{ branch.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="submit" class="btn btn-primary">Сохранить</button>
-                <button type="button" class="btn btn-ghost" onclick="closeAllModals()">Отмена</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<div class="modal-backdrop" id="taskModal">
-    <div class="modal">
-        <div class="card-header">
-            <h2>Редактирование задачи</h2>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="closeAllModals()">✕</button>
-        </div>
+        <h2>Редактировать задачу</h2>
         <form method="POST" action="">
             {% csrf_token %}
             <input type="hidden" name="action" value="update_task">
-            <input type="hidden" name="task_id" id="m_task_id">
+            <input type="hidden" id="edit_task_id" name="task_id">
             <div class="form-group">
-                <label>Название задачи</label>
-                <input type="text" name="title" id="m_task_title" required>
+                <label for="edit_task_title">Название задачи *</label>
+                <input type="text" id="edit_task_title" name="title" required>
             </div>
             <div class="form-group">
-                <label>Исполнитель</label>
-                <select name="assignee_id" id="m_task_assignee" required>
+                <label for="edit_task_assignee">Исполнитель *</label>
+                <select id="edit_task_assignee" name="assignee_id" required>
                     {% for emp in employees %}
-                        <option value="{{ emp.id }}">{{ emp.full_name }}</option>
+                        <option value="{{ emp.id }}">{{ emp.full_name }} — {{ emp.position }}</option>
                     {% endfor %}
                 </select>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Приоритет (1–5)</label>
-                    <input type="number" min="1" max="5" name="priority" id="m_task_priority" required>
-                </div>
-                <div class="form-group">
-                    <label>Дедлайн</label>
-                    <input type="date" name="deadline" id="m_task_deadline">
-                </div>
+            <div class="form-group">
+                <label for="edit_task_priority">Приоритет (1–5)</label>
+                <input type="number" min="1" max="5" id="edit_task_priority" name="priority" required>
+            </div>
+            <div class="form-group">
+                <label for="edit_task_deadline">Дедлайн</label>
+                <input type="date" id="edit_task_deadline" name="deadline">
             </div>
             <div class="checkbox-row">
-                <input type="checkbox" name="is_done" id="m_task_done">
-                <label for="m_task_done">Выполнено</label>
+                <input type="checkbox" id="edit_task_done" name="is_done">
+                <label for="edit_task_done">Выполнено</label>
             </div>
             <div class="modal-footer">
                 <button type="submit" class="btn btn-primary">Сохранить</button>
-                <button type="button" class="btn btn-ghost" onclick="closeAllModals()">Отмена</button>
+                <button type="button" class="btn btn-ghost" onclick="closeModal('taskModal')">Отмена</button>
             </div>
         </form>
     </div>
 </div>
 
 <footer class="site-footer">
-    Моя компания — Django ORM панель
+    Моя компания · Внутренний портал управления
 </footer>
 
 <script>
-    const toDotDecimal = (val) => String(val || '').replace(',', '.');
-
-    function showModal(id) {
+    function openModal(id) {
         document.getElementById(id).classList.add('active');
     }
 
-    function closeAllModals() {
-        document.querySelectorAll('.modal-backdrop').forEach(el => el.classList.remove('active'));
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
     }
 
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', event => {
+            if (event.target === backdrop) {
+                backdrop.classList.remove('active');
+            }
+        });
+    });
+
     function openBranchModal(id, name, city, address, year, isOpen) {
-        document.getElementById('m_branch_id').value = id;
-        document.getElementById('m_branch_name').value = name;
-        document.getElementById('m_branch_city').value = city;
-        document.getElementById('m_branch_address').value = address;
-        document.getElementById('m_branch_year').value = year;
-        document.getElementById('m_branch_open').checked = isOpen;
-        showModal('branchModal');
+        document.getElementById('edit_branch_id').value = id;
+        document.getElementById('edit_branch_name').value = name;
+        document.getElementById('edit_branch_city').value = city;
+        document.getElementById('edit_branch_address').value = address;
+        document.getElementById('edit_branch_year').value = year;
+        document.getElementById('edit_branch_is_open').checked = isOpen;
+        openModal('branchModal');
     }
 
     function openEmployeeModal(id, name, position, branchId, salary, isActive) {
-        document.getElementById('m_emp_id').value = id;
-        document.getElementById('m_emp_name').value = name;
-        document.getElementById('m_emp_position').value = position;
-        document.getElementById('m_emp_branch').value = branchId;
-        document.getElementById('m_emp_salary').value = toDotDecimal(salary);
-        document.getElementById('m_emp_active').checked = isActive;
-        showModal('employeeModal');
+        document.getElementById('edit_emp_id').value = id;
+        document.getElementById('edit_emp_name').value = name;
+        document.getElementById('edit_emp_position').value = position;
+        document.getElementById('edit_emp_branch').value = branchId;
+        document.getElementById('edit_emp_salary').value = salary;
+        document.getElementById('edit_emp_active').checked = isActive;
+        openModal('employeeModal');
     }
 
     function openNewsModal(id, title, content, authorId, isPublished) {
-        document.getElementById('m_news_id').value = id;
-        document.getElementById('m_news_title').value = title;
-        document.getElementById('m_news_content').value = content;
-        document.getElementById('m_news_author').value = authorId;
-        document.getElementById('m_news_pub').checked = isPublished;
-        showModal('newsModal');
-    }
-
-    function openDonationModal(id, donorName, amount, flavor, branchId) {
-        document.getElementById('m_don_id').value = id;
-        document.getElementById('m_don_name').value = donorName;
-        document.getElementById('m_don_amount').value = toDotDecimal(amount);
-        document.getElementById('m_don_flavor').value = flavor;
-        document.getElementById('m_don_branch').value = branchId;
-        showModal('donationModal');
+        document.getElementById('edit_news_id').value = id;
+        document.getElementById('edit_news_title').value = title;
+        document.getElementById('edit_news_content').value = content;
+        document.getElementById('edit_news_author').value = authorId;
+        document.getElementById('edit_news_image').value = '';
+        document.getElementById('edit_news_pub').checked = isPublished;
+        openModal('newsModal');
     }
 
     function openTaskModal(id, title, assigneeId, priority, deadline, isDone) {
-        document.getElementById('m_task_id').value = id;
-        document.getElementById('m_task_title').value = title;
-        document.getElementById('m_task_assignee').value = assigneeId;
-        document.getElementById('m_task_priority').value = priority;
-        document.getElementById('m_task_deadline').value = deadline;
-        document.getElementById('m_task_done').checked = isDone;
-        showModal('taskModal');
+        document.getElementById('edit_task_id').value = id;
+        document.getElementById('edit_task_title').value = title;
+        document.getElementById('edit_task_assignee').value = assigneeId;
+        document.getElementById('edit_task_priority').value = priority;
+        document.getElementById('edit_task_deadline').value = deadline;
+        document.getElementById('edit_task_done').checked = isDone;
+        openModal('taskModal');
     }
 
-    window.addEventListener('click', (e) => {
-        if (e.target.classList.contains('modal-backdrop')) {
-            closeAllModals();
-        }
-    });
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeAllModals();
-    });
-
-    function setupFilter(inputId, tableId) {
+    function bindTableSearch(inputId, tableId) {
         const input = document.getElementById(inputId);
-        if (!input) return;
-        input.addEventListener('keyup', function() {
-            const q = this.value.toLowerCase();
-            document.querySelectorAll(`#${tableId} tbody tr`).forEach(row => {
+        const table = document.getElementById(tableId);
+        if (!input || !table) return;
+
+        input.addEventListener('input', () => {
+            const query = input.value.trim().toLowerCase();
+            const rows = table.querySelectorAll('tbody tr');
+            rows.forEach(row => {
                 if (row.querySelector('.empty-state')) return;
-                row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
             });
         });
     }
 
-    setupFilter('searchBranches', 'branchesTable');
-    setupFilter('searchEmployees', 'employeesTable');
-    setupFilter('searchNews', 'newsTable');
-    setupFilter('searchDonations', 'donationsTable');
-    setupFilter('searchTasks', 'tasksTable');
+    bindTableSearch('searchBranches', 'branchesTable');
+    bindTableSearch('searchEmployees', 'employeesTable');
+    bindTableSearch('searchNews', 'newsTable');
+    bindTableSearch('searchDonations', 'donationsTable');
+    bindTableSearch('searchTasks', 'tasksTable');
 </script>
-
 </body>
 </html>

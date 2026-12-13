@@ -1,13 +1,14 @@
 from email.policy import default
 from xml.etree.ElementInclude import include
 
+from django.conf.urls.static import static
 from django.urls import path, include
 from django.views import defaults as default_views
 from django.contrib import admin
 
 from company.auth_views import login_view, register_view, logout_view
 from company.views import index, catalog_view
-from . import views
+from . import views, settings
 
 urlpatterns = [
     path('',               views.home,        name='home'),
@@ -37,3 +38,6 @@ urlpatterns = [
     path('contacts/<path:_>/',  views.contacts,   name='contacts-catchall'),
     path('contact/<path:_>/',   views.contacts,   name='contact-alt-catchall'),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
